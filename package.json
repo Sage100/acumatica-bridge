@@ -1,0 +1,67 @@
+{
+  "name": "acumatica-bridge",
+  "version": "0.1.0",
+  "description": "A secure, read-only command-line bridge for Acumatica ERP",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "bin": {
+    "acu": "dist/cli.js"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true }); require('node:fs').rmSync('dist-test', { recursive: true, force: true })\"",
+    "build": "tsc -p tsconfig.build.json",
+    "bundle": "esbuild src/cli.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/acu.cjs",
+    "sea": "npm run bundle && node scripts/build-sea.mjs",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run secrets && npm run build && npm run secrets:dist && npm run pack:check",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src test scripts/*.mjs",
+    "format": "prettier --write . --ignore-path .gitignore",
+    "format:check": "prettier --check . --ignore-path .gitignore",
+    "test": "node -e \"require('node:fs').rmSync('dist-test', { recursive: true, force: true })\" && tsc -p tsconfig.test.json && node --test dist-test/test/**/*.test.js",
+    "secrets": "secretlint \"**/*\" --secretlintignore .gitignore",
+    "secrets:dist": "secretlint --no-gitignore \"dist/**/*\"",
+    "pack:check": "npm pack --dry-run",
+    "prepare": "npm run build",
+    "prepack": "npm run clean && npm run build"
+  },
+  "keywords": [
+    "acumatica",
+    "erp",
+    "cli",
+    "oauth",
+    "odata"
+  ],
+  "author": "Acumatica Bridge contributors",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sage100/acumatica-bridge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Sage100/acumatica-bridge/issues"
+  },
+  "homepage": "https://github.com/Sage100/acumatica-bridge#readme",
+  "dependencies": {
+    "commander": "^15.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@secretlint/secretlint-rule-preset-recommend": "^13.0.2",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.1",
+    "eslint": "^10.6.0",
+    "postject": "^1.0.0-alpha.6",
+    "prettier": "^3.9.5",
+    "secretlint": "^13.0.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.63.0"
+  }
+}

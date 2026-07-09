@@ -1,0 +1,24 @@
+name: Feature request
+description: Propose a tenant-neutral, read-only improvement
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security and data impact
+      description: Explain credentials, network destinations, writes, persistence, and output implications.
+    validations:
+      required: true

@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run secrets
+      - run: npm audit --audit-level=moderate
+      - run: npm run bundle
+      - run: npm run secrets:dist
+      - run: npm run pack:check
+      - name: npm package install smoke
+        shell: bash
+        run: |
+          npm pack
+          mkdir -p "$RUNNER_TEMP/acu-pack"
+          tar -xzf ./acumatica-bridge-*.tgz -C "$RUNNER_TEMP/acu-pack"
+          npx secretlint --no-gitignore "$RUNNER_TEMP/acu-pack/package/**/*"
+          mkdir -p "$RUNNER_TEMP/acu-prefix"
+          npm install --global ./acumatica-bridge-*.tgz --prefix "$RUNNER_TEMP/acu-prefix"
+          "$RUNNER_TEMP/acu-prefix/bin/acu" --version
+          "$RUNNER_TEMP/acu-prefix/bin/acu" --help >/dev/null
+
+  platform:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: node dist/cli.js --version
+      - run: node dist/cli.js --help

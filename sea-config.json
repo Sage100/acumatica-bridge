@@ -1,0 +1,8 @@
+{
+  "main": "dist/acu.cjs",
+  "output": "dist/acu.blob",
+  "disableExperimentalSEAWarning": true,
+  "execArgv": ["--use-system-ca"],
+  "useSnapshot": false,
+  "useCodeCache": false
+}

@@ -1,0 +1,124 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing semver tag to build (must match package.json)
+        required: true
+        type: string
+      publish_unsigned_pilot:
+        description: Publish unsigned/ad-hoc binaries as a prerelease
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            asset: acu-macos-arm64
+            binary: dist/acu
+          - os: macos-15-intel
+            asset: acu-macos-x64
+            binary: dist/acu
+          - os: ubuntu-24.04
+            asset: acu-linux-x64
+            binary: dist/acu
+          - os: windows-2025
+            asset: acu-windows-x64.exe
+            binary: dist/acu.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify tag and main ancestry
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          node scripts/verify-release.mjs "$RELEASE_TAG"
+          git fetch origin main --depth=1
+          git merge-base --is-ancestor HEAD origin/main
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run sea
+      - name: Stage release binary
+        shell: bash
+        run: |
+          mkdir -p release
+          cp "${{ matrix.binary }}" "release/${{ matrix.asset }}"
+          if [ "${{ runner.os }}" != "Windows" ]; then chmod 0755 "release/${{ matrix.asset }}"; fi
+          "release/${{ matrix.asset }}" --version
+          "release/${{ matrix.asset }}" --help >/dev/null
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: ${{ matrix.asset }}
+          path: release/${{ matrix.asset }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: ${{ inputs.publish_unsigned_pilot }}
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: release-pilot
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          path: release
+          merge-multiple: true
+      - name: Generate checksums
+        shell: bash
+        run: |
+          chmod 0755 release/acu-macos-* release/acu-linux-*
+          (cd release && sha256sum acu-* > checksums.txt)
+      - name: Generate source SBOM
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: release/sbom.spdx.json
+      - name: Attest release binaries
+        uses: actions/attest-build-provenance@78e6cbd37d0ac1a40113c04f2037dacf1ea3f12e # v4
+        with:
+          subject-path: |
+            release/acu-*
+            release/checksums.txt
+            release/sbom.spdx.json
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@7c4723f7a335432393329f8f1c564994ce50185d # v3
+        with:
+          tag_name: ${{ inputs.tag }}
+          prerelease: true
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            Standalone read-only pilot binaries. SHA-256 checksums and build provenance are attached.
+
+            macOS artifacts are ad-hoc signed and the Windows artifact is unsigned until company signing credentials are configured. Review `docs/distribution.md` before broad deployment.
+          files: |
+            release/acu-*
+            release/checksums.txt
+            release/sbom.spdx.json

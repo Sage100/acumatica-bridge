@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/Sage100/acumatica-bridge/security/advisories/new
+    about: Report vulnerabilities privately. Do not include live secrets or ERP data.
