@@ -13,15 +13,15 @@ Release binaries contain Node.js, so coworkers do not need Node, npm, Homebrew, 
 macOS or Linux:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/Sage100/acumatica-bridge/v0.1.0/scripts/install.sh
+curl -fsSLO https://raw.githubusercontent.com/Sage100/acumatica-bridge/v0.1.1/scripts/install.sh
 less install.sh
-ACU_VERSION=v0.1.0 ACU_ALLOW_UNSIGNED=1 sh install.sh
+ACU_VERSION=v0.1.1 ACU_ALLOW_UNSIGNED=1 sh install.sh
 ```
 
 Windows PowerShell:
 
 ```powershell
-$Version = "v0.1.0"
+$Version = "v0.1.1"
 Invoke-WebRequest "https://raw.githubusercontent.com/Sage100/acumatica-bridge/$Version/scripts/install.ps1" -OutFile install-acu.ps1
 Get-Content .\install-acu.ps1
 Unblock-File .\install-acu.ps1

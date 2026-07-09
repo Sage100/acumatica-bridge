@@ -2,6 +2,13 @@
 
 All notable changes are recorded here. This project follows Semantic Versioning.
 
+## [0.1.1] - 2026-07-09
+
+### Fixed
+
+- Preserve LF line endings on every checkout so the full release gate is portable to Windows.
+- Validate application-data paths with the conventions of the selected target platform.
+
 ## [0.1.0] - 2026-07-09
 
 ### Added
