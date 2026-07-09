@@ -59,34 +59,35 @@ export function resolveAppPaths(options: ResolvePathOptions = {}): AppPaths {
   const env = options.env ?? process.env;
   const platform = options.platform ?? process.platform;
   const home = options.home ?? os.homedir();
+  const pathApi = platform === "win32" ? path.win32 : path.posix;
   let root: string;
 
   if (env.ACU_CONFIG_DIR?.trim()) {
-    root = path.resolve(env.ACU_CONFIG_DIR.trim());
+    root = pathApi.resolve(env.ACU_CONFIG_DIR.trim());
   } else if (platform === "darwin") {
-    root = path.join(
+    root = pathApi.join(
       home,
       "Library",
       "Application Support",
       "Acumatica Bridge",
     );
   } else if (platform === "win32") {
-    root = path.join(
-      env.LOCALAPPDATA?.trim() || path.join(home, "AppData", "Local"),
+    root = pathApi.join(
+      env.LOCALAPPDATA?.trim() || pathApi.join(home, "AppData", "Local"),
       "Acumatica Bridge",
     );
   } else {
-    root = path.join(
-      env.XDG_CONFIG_HOME?.trim() || path.join(home, ".config"),
+    root = pathApi.join(
+      env.XDG_CONFIG_HOME?.trim() || pathApi.join(home, ".config"),
       "acumatica-bridge",
     );
   }
 
   return {
     root,
-    configFile: path.join(root, "config.json"),
+    configFile: pathApi.join(root, "config.json"),
     tokenFile(profileName: string): string {
-      return path.join(
+      return pathApi.join(
         root,
         "profiles",
         validateProfileName(profileName),

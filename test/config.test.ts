@@ -34,7 +34,7 @@ test("resolveAppPaths follows platform application-data conventions", () => {
       home: "C:\\Users\\demo",
       env: { LOCALAPPDATA: "C:\\Local" },
     }).configFile,
-    path.join("C:\\Local", "Acumatica Bridge", "config.json"),
+    "C:\\Local\\Acumatica Bridge\\config.json",
   );
 });
 
