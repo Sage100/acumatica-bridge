@@ -57,11 +57,11 @@
     "@secretlint/secretlint-rule-preset-recommend": "^13.0.2",
     "@types/node": "^24.0.0",
     "esbuild": "^0.28.1",
-    "eslint": "^10.6.0",
+    "eslint": "^10.7.0",
     "postject": "^1.0.0-alpha.6",
     "prettier": "^3.9.5",
     "secretlint": "^13.0.2",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.63.0"
+    "typescript-eslint": "^8.64.0"
   }
 }
